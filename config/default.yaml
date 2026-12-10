@@ -1,0 +1,53 @@
+# Supercritical water heated in a circular pipe, fixed wall temperature.
+case_name: base
+fluid: Water
+pressure_MPa: 25.0
+T_in_C: 350.0
+T_wall_C: 450.0
+D_mm: 10.0
+G_kg_m2s: 1000.0
+L_m: 2.0
+
+properties:
+  model: coolprop          # coolprop | constant
+  table_T_margin_C: 25.0
+  table_tol: 5.0e-5        # adaptive h-table: max rel. interpolation error
+  cache_dir: cache
+
+turbulence:
+  model: mixing_length     # mixing_length | low_re_k_epsilon (stub)
+  Pr_t: 0.9
+  A_plus: 26.0
+  length_scale: nikuradse  # nikuradse | kappa_y
+  damping_scaling: wall    # wall | semilocal
+
+grid:
+  refinement: 1.0
+  radial:
+    yplus_first_target: 0.3   # at inlet conditions; checked & reported along x
+    growth: 1.08
+    dy_max_over_R: 0.02
+  axial:
+    dx_first_m: 1.0e-5
+    growth: 1.03
+    dx_max_m: 1.0e-3
+
+solver:
+  max_picard: 60
+  tol: 1.0e-8
+  relax_h: 1.0
+
+inlet:
+  profile: fully_developed  # fully_developed | fully_developed_marching | uniform
+
+output:
+  dir: outputs/base
+  n_field_stations: 200
+  profile_x_m: [0.01, 0.05, 0.2, 0.5, 1.0, 1.5, 2.0]
+
+animation:
+  enabled: true
+  variable: rho            # rho | T
+  frames: 160
+  fps: 16
+  ffmpeg_path: null        # null -> $FFMPEG_PATH -> ffmpeg on PATH

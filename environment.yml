@@ -1,0 +1,13 @@
+# Minimal environment (the existing `proc` env already satisfies this, minus ffmpeg).
+name: scw-pipe
+channels: [conda-forge]
+dependencies:
+  - python>=3.11
+  - numpy
+  - scipy
+  - matplotlib
+  - pandas
+  - pyyaml
+  - pillow
+  - coolprop
+  - ffmpeg
