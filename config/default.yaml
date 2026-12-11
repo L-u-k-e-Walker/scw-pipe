@@ -6,7 +6,7 @@ T_in_C: 350.0
 T_wall_C: 450.0
 D_mm: 10.0
 G_kg_m2s: 1000.0
-L_m: 2.0
+L_m: 3.0
 
 properties:
   model: coolprop          # coolprop | constant
@@ -43,11 +43,14 @@ inlet:
 output:
   dir: outputs/base
   n_field_stations: 200
-  profile_x_m: [0.01, 0.05, 0.2, 0.5, 1.0, 1.5, 2.0]
+  profile_x_m: [0.05, 0.5, 1.0, 1.5, 1.75, 2.0, 2.5, 3.0]
 
 animation:
   enabled: true
-  variable: rho            # rho | T
-  frames: 160
-  fps: 16
+  variables: [rho, T]      # heatmap/animation variable(s)
+  radial_exaggeration: 15  # radius drawn 15x true scale in section plots
+  frames: 320
+  fps: 20
+  pacing: phase            # phase: set share of time per phase; uniform: even in x
+  phase_fractions: [0.25, 0.5, 0.25]  # liquid-like core / transition / gas-like
   ffmpeg_path: null        # null -> $FFMPEG_PATH -> ffmpeg on PATH

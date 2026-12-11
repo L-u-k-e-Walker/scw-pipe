@@ -62,9 +62,12 @@ DEFAULTS = {
     },
     "animation": {
         "enabled": True,
-        "variable": "rho",           # rho | T
-        "frames": 160,
-        "fps": 16,
+        "variables": ["rho", "T"],   # heatmap variable(s): rho and/or T
+        "radial_exaggeration": 15.0, # radius drawn this many times its true scale
+        "frames": 320,
+        "fps": 20,
+        "pacing": "phase",           # phase | uniform (frames evenly spaced in x)
+        "phase_fractions": [0.25, 0.5, 0.25],  # share of animation time per phase
         "dpi": 100,
         "gif_dpi": 70,
         "ffmpeg_path": None,         # else $FFMPEG_PATH, else ffmpeg on PATH

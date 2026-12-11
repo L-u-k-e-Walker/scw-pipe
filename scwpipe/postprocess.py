@@ -205,18 +205,26 @@ def _profile_stations(res, xs):
 
 
 def plot_profiles(res, xs, outpath, wall=False):
+    """Profiles at several x. Radial: r vertical, mirrored -R..+R. Wall: vs log y+."""
     import matplotlib.pyplot as plt
 
+    from .animate import mirror_r, mirror_v
     apply_style()
     m = res.meta
     R, Tpc = m["R"], m.get("T_pc")
     idx = _profile_stations(res, xs)
     # ordinal single-hue ramp, light (inlet) -> dark (outlet), evenly spread
     colors = [seq_cmap()(t) for t in np.linspace(0.25, 1.0, len(idx))]
-    fig, axs = plt.subplots(2, 2, figsize=(12, 8), constrained_layout=True)
     specs = [("T", "T (°C)", lambda v: v - 273.15), ("rho", "ρ (kg/m³)", lambda v: v),
-             ("cp", "$c_p$ (kJ/kg K)", lambda v: v / 1e3), ("u", "u (m/s)", lambda v: v)]
-    for ax, (key, lab, fn) in zip(axs.flat, specs):
+             ("cp", "$c_p$ (kJ/kg K)", lambda v: v / 1e3),
+             ("u", "u, axial velocity (m/s)", lambda v: v)]
+    if wall:
+        fig, axs = plt.subplots(2, 2, figsize=(12, 8), constrained_layout=True)
+        axs = axs.flat
+    else:
+        fig, axs = plt.subplots(1, 4, figsize=(15, 6), sharey=True, constrained_layout=True)
+    rm = mirror_r(res.r) * 1e3
+    for ax, (key, lab, fn) in zip(axs, specs):
         for c, i in zip(colors, idx):
             prof = fn(res.fields[key][i])
             if wall:
@@ -224,26 +232,35 @@ def plot_profiles(res, xs, outpath, wall=False):
                     / res.fields["mu"][i, -1]
                 ax.semilogx(yplus[:-1], prof[:-1], color=c, label=f"x = {res.x[i]:.2f} m")
             else:
-                ax.plot(res.r / R, prof, color=c, label=f"x = {res.x[i]:.2f} m")
-        if key == "T" and Tpc:
-            ax.axhline(Tpc - 273.15, color=C_REF, ls="--", lw=1.2)
-            ax.text(ax.get_xlim()[0], Tpc - 273.15, "  $T_{pc}$", va="bottom", color=C_REF)
-        ax.set_ylabel(lab)
-        ax.set_xlabel("$y^+$ (wall units at the wall)" if wall else "r/R")
-    axs[0, 0].legend(loc="best", fontsize=8)
-    title = "Near-wall profiles" if wall else "Radial profiles"
+                ax.plot(mirror_v(prof), rm, color=c, label=f"x = {res.x[i]:.2f} m")
+        if wall:
+            ax.set_ylabel(lab)
+            ax.set_xlabel("$y^+$ (wall units at the wall)")
+            if key == "T" and Tpc:
+                ax.axhline(Tpc - 273.15, color=C_REF, ls="--", lw=1.2)
+                ax.text(ax.get_xlim()[0], Tpc - 273.15, "  $T_{pc}$", va="bottom", color=C_REF)
+        else:
+            ax.set_xlabel(lab)
+            ax.set_ylim(-R * 1e3, R * 1e3)
+            if key == "T" and Tpc:
+                ax.axvline(Tpc - 273.15, color=C_REF, ls="--", lw=1.2)
+                ax.text(Tpc - 273.15, 1.0, "$T_{pc}$", transform=ax.get_xaxis_transform(),
+                        ha="center", va="bottom", color=C_REF)
+    if not wall:
+        axs[0].set_ylabel("r (mm)")
+    axs[0].legend(loc="center right" if not wall else "best", fontsize=8)
+    title = "Near-wall profiles" if wall else "Radial profiles (mirrored about the axis)"
     fig.suptitle(f"{title} — {m['case_name']}", fontsize=11)
     fig.savefig(outpath, dpi=150)
     plt.close(fig)
 
 
-def plot_field_map(res, outpath, var="rho"):
+def plot_field_map(res, outpath, var="rho", exaggeration=15.0):
     import matplotlib.pyplot as plt
 
-    from .animate import draw_section
+    from .animate import section_figure
     apply_style()
-    fig, ax = plt.subplots(figsize=(12, 3.6), constrained_layout=True)
-    draw_section(ax, res, var, fig=fig)
+    fig = section_figure(res, var, exaggeration)
     fig.savefig(outpath, dpi=150)
     plt.close(fig)
 

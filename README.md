@@ -4,6 +4,16 @@ Steady, axisymmetric, parabolic (boundary-layer) marching solver for turbulent p
 flow of water at supercritical pressure, resolving radial profiles of u, v, h, T, ρ,
 c_p, μ, k and μ_t through the pseudocritical region.
 
+![Temperature animation](docs/animation_T.gif)
+
+*Base case (25 MPa, T_in = 350 °C, T_w = 450 °C, G = 1000 kg/m²s, D = 10 mm, L = 3 m).
+Top: mirrored pipe section coloured by temperature (radius stretched 15×); the black dashed
+curve is the pseudocritical isotherm T = T_pc = 384.9 °C and the dotted lines mark the three
+phases. Bottom: T, ρ, c_p and axial velocity profiles at the moving marker, with the gas-like
+region (T > T_pc) shaded, and a wall-region zoom. Animation time is split 25/50/25 % between
+the liquid-like core, the transition and the fully gas-like section, so the marker moves at a
+different speed in each.*
+
 ## Quick start
 
 ```bash
@@ -12,7 +22,7 @@ export FFMPEG_PATH=$(which ffmpeg)        # only needed if ffmpeg is not on PATH
 python -m scwpipe.run config/default.yaml # solve + CSV + plots + MP4/GIF  (~5 s solve, ~1 min animation)
 python -m scwpipe.run config/default.yaml --no-anim
 python -m scwpipe.verify                  # verification suite (~30 s)
-python -m scwpipe.animate outputs/base/results.npz --var T   # re-animate from saved results
+python -m scwpipe.animate outputs/base/results.npz --var rho T   # re-animate from saved results
 ```
 
 ## Model
@@ -39,7 +49,7 @@ operator (`discretization.assemble/solve`). `LowReKEpsilon` is a documented stub
 
 ## Configuration
 `config/default.yaml` (P = 25 MPa, T_in = 350 °C, T_w = 450 °C, D = 10 mm,
-G = 1000 kg/m²s, L = 2 m). `grid.refinement` scales both grids; `grid.radial.yplus_first_target`
+G = 1000 kg/m²s, L = 3 m; the T_pc front reaches the axis at x ≈ 2.06 m). `grid.refinement` scales both grids; `grid.radial.yplus_first_target`
 sets the first-cell size from an inlet estimate, and the actual first-node y⁺ (wall and
 semi-local scaling) is reported along x.
 
@@ -52,7 +62,7 @@ semi-local scaling) is reported along x.
 | `summary.txt` | y⁺ check, energy balance, outlet values |
 | `axial.png` | T_b/T_w, q_w, h, Nu vs x with T_pc and x(T_b = T_pc) marked |
 | `radial_profiles.png`, `wall_profiles.png` | T, ρ, c_p, u vs r/R and vs y⁺ at several x |
-| `section_rho.png`, `animation_rho.{mp4,gif}` | mirrored section heatmap with T = T_pc isotherm; profiles at a moving marker with the T > T_pc region shaded; wall-region zoom |
+| `section_{rho,T}.png`, `animation_{rho,T}.{mp4,gif}` | mirrored section heatmap of ρ and of T (radius stretched `animation.radial_exaggeration`×, default 15) with the T = T_pc isotherm; T, ρ, c_p, u (axial velocity) profiles (r vertical, mirrored about the axis) at a moving marker with the T > T_pc region shaded; wall-region zoom. Frames are paced by phase (`animation.pacing`): liquid-like core / transition (T_pc front moving wall → axis) / gas-like, 25/50/25 % of the run time, so the marker speed differs per phase |
 
 Correlations: Dittus–Boelter Nu = 0.023 Re_b^0.8 Pr_b^0.4; Jackson (2002)
 Nu = 0.0183 Re_b^0.82 Pr_b^0.5 (ρ_w/ρ_b)^0.3 (c̄_p/c_p,b)^n with

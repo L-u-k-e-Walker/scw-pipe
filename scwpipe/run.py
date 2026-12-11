@@ -13,6 +13,12 @@ from . import postprocess as pp  # noqa: E402
 from .solver import MarchingSolver  # noqa: E402
 
 
+def _variables(cfg):
+    a = cfg["animation"]
+    v = a.get("variable") or a["variables"]   # legacy single 'variable' key still accepted
+    return [v] if isinstance(v, str) else list(v)
+
+
 def run_case(cfg, outdir=None, animate=None, plots=None, log=print):
     outdir = Path(outdir or cfg["output"]["dir"])
     outdir.mkdir(parents=True, exist_ok=True)
@@ -29,13 +35,16 @@ def run_case(cfg, outdir=None, animate=None, plots=None, log=print):
         pp.plot_axial(res, d, outdir / "axial.png")
         pp.plot_profiles(res, cfg["output"]["profile_x_m"], outdir / "radial_profiles.png")
         pp.plot_profiles(res, cfg["output"]["profile_x_m"], outdir / "wall_profiles.png", wall=True)
-        pp.plot_field_map(res, outdir / f"section_{cfg['animation']['variable']}.png",
-                          cfg["animation"]["variable"])
+        for v in _variables(cfg):
+            pp.plot_field_map(res, outdir / f"section_{v}.png", v,
+                              cfg["animation"]["radial_exaggeration"])
     a = cfg["animation"]
     if animate if animate is not None else a["enabled"]:
         from .animate import make_animation
-        make_animation(res, outdir, a["variable"], a["frames"], a["fps"], a["dpi"],
-                       a["gif_dpi"], a["ffmpeg_path"], log=log)
+        for v in _variables(cfg):
+            make_animation(res, outdir, v, a["frames"], a["fps"], a["dpi"], a["gif_dpi"],
+                           a["ffmpeg_path"], exaggeration=a["radial_exaggeration"],
+                           pacing=a["pacing"], phase_fractions=a["phase_fractions"], log=log)
     return res, d, solver
 
 

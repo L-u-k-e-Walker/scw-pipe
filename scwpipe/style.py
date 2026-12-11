@@ -14,9 +14,22 @@ BLUE_RAMP = ["#84b9f3", "#519ced", "#257de0", "#2370cd", "#1b64be", "#1757ac", "
              "#0e3d7e"]
 
 
-def seq_cmap():
+# second sequential context (temperature maps): single orange hue built around slot 2
+ORANGE_SEQ = ["#fde6d8", "#fbcfb4", "#f9b48b", "#f69561", "#f47230", "#dc5a19", "#b94612",
+              "#90350d", "#662508"]
+
+
+# section heatmaps (low -> high value)
+RHO_SEQ = ["#f9c6da", "#ee7fac", "#c97fc4", "#8f86dc", "#4f86e6", "#257de0", "#1757ac",
+           "#0e3d7e"]                      # pink (light, low density) -> blue (dense)
+TEMP_SEQ = ["#0b7a34", "#3f9a3a", "#8cb43a", "#d6b01f", "#f2a600", "#f47230", "#dc5a19",
+            "#b94612"]                     # green (cool) -> dark orange (hot)
+
+
+def seq_cmap(hue="blue"):
     from matplotlib.colors import LinearSegmentedColormap
-    return LinearSegmentedColormap.from_list("blue_seq", BLUE_SEQ)
+    ramp = {"blue": BLUE_SEQ, "orange": ORANGE_SEQ, "rho": RHO_SEQ, "temp": TEMP_SEQ}[hue]
+    return LinearSegmentedColormap.from_list(f"{hue}_seq", ramp)
 
 
 def apply_style():
